@@ -1,9 +1,50 @@
 
+import random
+
+
 FIRST_PLAYER_NAME = "John"
 SECOND_PLAYER_NAME = "Jack"
 
 MIN_PENCILS_PER_TURN = 1
 MAX_PENCILS_PER_TURN = 3
+
+
+def get_bot_move(pencil_count):
+    if pencil_count == 1:
+        return 1
+
+    remainder = pencil_count % 4
+
+    if remainder == 0:
+        return 3
+    elif remainder == 3:
+        return 2
+    elif remainder == 2:
+        return 1
+    else:
+        return random.randint(MIN_PENCILS_PER_TURN, MAX_PENCILS_PER_TURN)
+
+
+def get_human_move(pencil_count):
+    while True:
+        pencils_input = input()
+
+        possible_moves = tuple(
+            str(move)
+            for move in range(MIN_PENCILS_PER_TURN, MAX_PENCILS_PER_TURN + 1)
+        )
+
+        if pencils_input not in possible_moves:
+            print("Possible values: '1', '2' or '3'")
+            continue
+
+        pencils_taken = int(pencils_input)
+
+        if pencils_taken > pencil_count:
+            print("Too many pencils were taken")
+            continue
+
+        return pencils_taken
 
 
 def main():
@@ -45,22 +86,16 @@ def main():
     print("|" * pencil_count)
 
     while pencil_count > 0:
-        print(f"{current_player_name}'s turn!")
+        if current_player_name == SECOND_PLAYER_NAME:
+            print(f"{SECOND_PLAYER_NAME}'s turn:")
 
-        while True:
-            pencils_input = input()
+            pencils_taken = get_bot_move(pencil_count)
 
-            if pencils_input not in ("1", "2", "3"):
-                print("Possible values: '1', '2' or '3'")
-                continue
+            print(pencils_taken)
+        else:
+            print(f"{FIRST_PLAYER_NAME}'s turn!")
 
-            pencils_taken = int(pencils_input)
-
-            if pencils_taken > pencil_count:
-                print("Too many pencils were taken")
-                continue
-
-            break
+            pencils_taken = get_human_move(pencil_count)
 
         pencil_count -= pencils_taken
 
@@ -78,5 +113,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
