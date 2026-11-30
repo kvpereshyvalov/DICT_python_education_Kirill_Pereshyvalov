@@ -18,7 +18,11 @@ def print_game_board(game_board):
     print("---------")
 
     for row in game_board:
-        print("| " + " ".join(row) + " |")
+        display_row = "".join(
+            " " if cell == EMPTY_CELL else cell
+            for cell in row
+        )
+        print("| " + display_row + " |")
 
     print("---------")
 
@@ -56,6 +60,29 @@ def get_game_state(game_board):
     return "Draw"
 
 
+def make_player_move(game_board):
+    while True:
+        try:
+            row_number, column_number = map(
+                int,
+                input("Enter the coordinates: ").split()
+            )
+        except ValueError:
+            print("You should enter numbers!")
+            continue
+
+        if not (1 <= row_number <= 3 and 1 <= column_number <= 3):
+            print("Coordinates should be from 1 to 3!")
+            continue
+
+        if game_board[row_number - 1][column_number - 1] != EMPTY_CELL:
+            print("This cell is occupied! Choose another one!")
+            continue
+
+        game_board[row_number - 1][column_number - 1] = PLAYER_X
+        break
+
+
 def main():
     cells = input("Enter cells: ")
 
@@ -67,8 +94,9 @@ def main():
 
     print_game_board(game_board)
 
-    game_state = get_game_state(game_board)
-    print(game_state)
+    make_player_move(game_board)
+
+    print_game_board(game_board)
 
 
 if __name__ == "__main__":
