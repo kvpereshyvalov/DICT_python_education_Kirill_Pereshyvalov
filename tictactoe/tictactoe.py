@@ -1,6 +1,7 @@
 EMPTY_CELL = "_"
 PLAYER_X = "X"
 PLAYER_O = "O"
+BOARD_SIZE = 3
 
 WINNING_COMBINATIONS = [
     [(0, 0), (0, 1), (0, 2)],
@@ -18,11 +19,8 @@ def print_game_board(game_board):
     print("---------")
 
     for row in game_board:
-        display_row = "".join(
-            " " if cell == EMPTY_CELL else cell
-            for cell in row
-        )
-        print("| " + display_row + " |")
+        display_row = " ".join(row).replace(EMPTY_CELL, " ")
+        print(f"|{display_row}|")
 
     print("---------")
 
@@ -60,7 +58,7 @@ def get_game_state(game_board):
     return "Draw"
 
 
-def make_player_move(game_board):
+def make_player_move(game_board, player_symbol):
     while True:
         try:
             row_number, column_number = map(
@@ -71,32 +69,49 @@ def make_player_move(game_board):
             print("You should enter numbers!")
             continue
 
-        if not (1 <= row_number <= 3 and 1 <= column_number <= 3):
+        if not (
+            1 <= row_number <= BOARD_SIZE
+            and 1 <= column_number <= BOARD_SIZE
+        ):
             print("Coordinates should be from 1 to 3!")
             continue
 
-        if game_board[row_number - 1][column_number - 1] != EMPTY_CELL:
+        row_index = row_number - 1
+        column_index = column_number - 1
+
+        if game_board[row_index][column_index] != EMPTY_CELL:
             print("This cell is occupied! Choose another one!")
             continue
 
-        game_board[row_number - 1][column_number - 1] = PLAYER_X
-        break
+        game_board[row_index][column_index] = player_symbol
+        return
 
 
 def main():
-    cells = input("Enter cells: ")
-
     game_board = [
-        list(cells[0:3]),
-        list(cells[3:6]),
-        list(cells[6:9])
+        [EMPTY_CELL for _ in range(BOARD_SIZE)]
+        for _ in range(BOARD_SIZE)
     ]
 
-    print_game_board(game_board)
-
-    make_player_move(game_board)
+    current_player = PLAYER_X
 
     print_game_board(game_board)
+
+    while True:
+        make_player_move(game_board, current_player)
+
+        print_game_board(game_board)
+
+        game_state = get_game_state(game_board)
+
+        if game_state != "Game not finished":
+            print(game_state)
+            break
+
+        if current_player == PLAYER_X:
+            current_player = PLAYER_O
+        else:
+            current_player = PLAYER_X
 
 
 if __name__ == "__main__":
