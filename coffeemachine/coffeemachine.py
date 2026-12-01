@@ -7,7 +7,6 @@ INITIAL_MACHINE_RESOURCES = {
     "money": 550
 }
 
-
 COFFEE_RECIPES = {
     1: {
         "name": "espresso",
@@ -47,8 +46,12 @@ def display_machine_resources(resources):
 
 def buy_coffee(resources):
     coffee_choice = input(
-        "What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino:\n"
-    )
+        "What do you want to buy? 1 - espresso, 2 - latte, "
+        "3 - cappuccino, back – to main menu:\n"
+    ).strip().lower()
+
+    if coffee_choice == "back":
+        return
 
     if not coffee_choice.isdigit() or int(coffee_choice) not in COFFEE_RECIPES:
         print("Invalid coffee choice")
@@ -68,21 +71,26 @@ def buy_coffee(resources):
             print(f"Sorry, not enough {display_name}!")
             return
 
-    resources["water_ml"] -= selected_recipe["water_ml"]
-    resources["milk_ml"] -= selected_recipe["milk_ml"]
-    resources["coffee_beans_grams"] -= selected_recipe["coffee_beans_grams"]
-    resources["disposable_cups"] -= 1
+    print("I have enough resources, making you a coffee!")
+
+    for resource_name in required_resources:
+        resources[resource_name] -= selected_recipe[resource_name]
+
     resources["money"] += selected_recipe["price"]
 
 
 def fill_machine(resources):
-    water_to_add = int(input("Write how many ml of water you want to add:\n"))
-    milk_to_add = int(input("Write how many ml of milk you want to add:\n"))
+    water_to_add = int(
+        input("Write how many ml of water do you want to add:\n")
+    )
+    milk_to_add = int(
+        input("Write how many ml of milk do you want to add:\n")
+    )
     coffee_beans_to_add = int(
-        input("Write how many grams of coffee beans you want to add:\n")
+        input("Write how many grams of coffee beans do you want to add:\n")
     )
     cups_to_add = int(
-        input("Write how many disposable coffee cups you want to add:\n")
+        input("Write how many disposable cups of coffee do you want to add:\n")
     )
 
     resources["water_ml"] += water_to_add
@@ -100,20 +108,28 @@ def take_money(resources):
 def main():
     machine_resources = INITIAL_MACHINE_RESOURCES.copy()
 
-    display_machine_resources(machine_resources)
+    while True:
+        action = input(
+            "\nWrite action (buy, fill, take, remaining, exit):\n"
+        ).strip().lower()
 
-    action = input("\nWrite action (buy, fill, take):\n")
+        if action == "buy":
+            buy_coffee(machine_resources)
 
-    if action == "buy":
-        buy_coffee(machine_resources)
-    elif action == "fill":
-        fill_machine(machine_resources)
-    elif action == "take":
-        take_money(machine_resources)
-    else:
-        print("Invalid action")
+        elif action == "fill":
+            fill_machine(machine_resources)
 
-    display_machine_resources(machine_resources)
+        elif action == "take":
+            take_money(machine_resources)
+
+        elif action == "remaining":
+            display_machine_resources(machine_resources)
+
+        elif action == "exit":
+            break
+
+        else:
+            print("Invalid action")
 
 
 if __name__ == "__main__":
