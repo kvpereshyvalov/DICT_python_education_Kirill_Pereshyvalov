@@ -158,15 +158,94 @@ def calculate_determinant(matrix):
     return determinant
 
 
+def calculate_inverse_matrix(matrix):
+    """Обчислює обернену матрицю методом Гаусса — Жордана."""
+    matrix_size = len(matrix)
+
+    augmented_matrix = []
+
+    for row_index in range(matrix_size):
+        identity_row = [
+            1.0 if row_index == column_index else 0.0
+            for column_index in range(matrix_size)
+        ]
+
+        augmented_row = matrix[row_index][:] + identity_row
+        augmented_matrix.append(augmented_row)
+
+    for pivot_index in range(matrix_size):
+        pivot_row_index = max(
+            range(pivot_index, matrix_size),
+            key=lambda row_index: abs(
+                augmented_matrix[row_index][pivot_index]
+            )
+        )
+
+        pivot_value = augmented_matrix[pivot_row_index][pivot_index]
+
+        if abs(pivot_value) < 1e-12:
+            return None
+
+        if pivot_row_index != pivot_index:
+            augmented_matrix[pivot_index], augmented_matrix[pivot_row_index] = (
+                augmented_matrix[pivot_row_index],
+                augmented_matrix[pivot_index]
+            )
+
+        pivot_value = augmented_matrix[pivot_index][pivot_index]
+
+        for column_index in range(2 * matrix_size):
+            augmented_matrix[pivot_index][column_index] /= pivot_value
+
+        for row_index in range(matrix_size):
+            if row_index == pivot_index:
+                continue
+
+            multiplier = augmented_matrix[row_index][pivot_index]
+
+            for column_index in range(2 * matrix_size):
+                augmented_matrix[row_index][column_index] -= (
+                    multiplier * augmented_matrix[pivot_index][column_index]
+                )
+
+            augmented_matrix[row_index][pivot_index] = 0.0
+
+    inverse_matrix = [
+        row[matrix_size:]
+        for row in augmented_matrix
+    ]
+
+    return inverse_matrix
+
+
 def format_number(value):
     """Форматує число без зайвих нулів."""
     return f"{value:.15g}"
+
+
+def format_inverse_number(value):
+    """Форматує елементи оберненої матриці до двох знаків після коми."""
+    sign = -1 if value < 0 else 1
+    truncated_value = sign * (int(abs(value) * 100 + 1e-10) / 100)
+
+    return f"{truncated_value:.2f}".rstrip("0").rstrip(".")
 
 
 def print_matrix(matrix):
     """Виводить матрицю на екран."""
     for row in matrix:
         formatted_row = [format_number(element) for element in row]
+        print(*formatted_row)
+
+
+def print_inverse_matrix(matrix):
+    """Виводить обернену матрицю."""
+    for row in matrix:
+        formatted_row = [
+            format_inverse_number(element)
+            for element in row
+        ]
+
         print(*formatted_row)
 
 
@@ -177,6 +256,7 @@ def main():
         print("3. Multiply matrices")
         print("4. Transpose matrix")
         print("5. Calculate a determinant")
+        print("6. Inverse matrix")
         print("0. Exit")
 
         choice = input("Your choice: > ").strip()
@@ -255,6 +335,20 @@ def main():
 
                 print("The result is:")
                 print(format_number(determinant))
+
+        elif choice == "6":
+            matrix = read_matrix("matrix")
+
+            if len(matrix) != len(matrix[0]):
+                print("This matrix doesn't have an inverse.")
+            else:
+                inverse_matrix = calculate_inverse_matrix(matrix)
+
+                if inverse_matrix is None:
+                    print("This matrix doesn't have an inverse.")
+                else:
+                    print("The result is:")
+                    print_inverse_matrix(inverse_matrix)
 
         else:
             print("Invalid option. Please try again.")
