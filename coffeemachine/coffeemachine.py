@@ -1,36 +1,119 @@
 
-WATER_PER_CUP_ML = 200
-MILK_PER_CUP_ML = 50
-COFFEE_BEANS_PER_CUP_GRAMS = 15
+INITIAL_MACHINE_RESOURCES = {
+    "water_ml": 400,
+    "milk_ml": 540,
+    "coffee_beans_grams": 120,
+    "disposable_cups": 9,
+    "money": 550
+}
 
 
-def calculate_max_cups(available_water_ml, available_milk_ml, available_coffee_beans_grams):
-    water_cups = available_water_ml // WATER_PER_CUP_ML
-    milk_cups = available_milk_ml // MILK_PER_CUP_ML
-    coffee_beans_cups = available_coffee_beans_grams // COFFEE_BEANS_PER_CUP_GRAMS
+COFFEE_RECIPES = {
+    1: {
+        "name": "espresso",
+        "water_ml": 250,
+        "milk_ml": 0,
+        "coffee_beans_grams": 16,
+        "disposable_cups": 1,
+        "price": 4
+    },
+    2: {
+        "name": "latte",
+        "water_ml": 350,
+        "milk_ml": 75,
+        "coffee_beans_grams": 20,
+        "disposable_cups": 1,
+        "price": 7
+    },
+    3: {
+        "name": "cappuccino",
+        "water_ml": 200,
+        "milk_ml": 100,
+        "coffee_beans_grams": 12,
+        "disposable_cups": 1,
+        "price": 6
+    }
+}
 
-    return min(water_cups, milk_cups, coffee_beans_cups)
+
+def display_machine_resources(resources):
+    print("\nThe coffee machine has:")
+    print(f"{resources['water_ml']} of water")
+    print(f"{resources['milk_ml']} of milk")
+    print(f"{resources['coffee_beans_grams']} of coffee beans")
+    print(f"{resources['disposable_cups']} of disposable cups")
+    print(f"{resources['money']} of money")
+
+
+def buy_coffee(resources):
+    coffee_choice = input(
+        "What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino:\n"
+    )
+
+    if not coffee_choice.isdigit() or int(coffee_choice) not in COFFEE_RECIPES:
+        print("Invalid coffee choice")
+        return
+
+    selected_recipe = COFFEE_RECIPES[int(coffee_choice)]
+
+    required_resources = {
+        "water_ml": "water",
+        "milk_ml": "milk",
+        "coffee_beans_grams": "coffee beans",
+        "disposable_cups": "disposable cups"
+    }
+
+    for resource_name, display_name in required_resources.items():
+        if resources[resource_name] < selected_recipe[resource_name]:
+            print(f"Sorry, not enough {display_name}!")
+            return
+
+    resources["water_ml"] -= selected_recipe["water_ml"]
+    resources["milk_ml"] -= selected_recipe["milk_ml"]
+    resources["coffee_beans_grams"] -= selected_recipe["coffee_beans_grams"]
+    resources["disposable_cups"] -= 1
+    resources["money"] += selected_recipe["price"]
+
+
+def fill_machine(resources):
+    water_to_add = int(input("Write how many ml of water you want to add:\n"))
+    milk_to_add = int(input("Write how many ml of milk you want to add:\n"))
+    coffee_beans_to_add = int(
+        input("Write how many grams of coffee beans you want to add:\n")
+    )
+    cups_to_add = int(
+        input("Write how many disposable coffee cups you want to add:\n")
+    )
+
+    resources["water_ml"] += water_to_add
+    resources["milk_ml"] += milk_to_add
+    resources["coffee_beans_grams"] += coffee_beans_to_add
+    resources["disposable_cups"] += cups_to_add
+
+
+def take_money(resources):
+    collected_money = resources["money"]
+    print(f"I gave you {collected_money}")
+    resources["money"] = 0
 
 
 def main():
-    available_water_ml = int(input("Write how many ml of water the coffee machine has:\n"))
-    available_milk_ml = int(input("Write how many ml of milk the coffee machine has:\n"))
-    available_coffee_beans_grams = int(input("Write how many grams of coffee beans the coffee machine has:\n"))
-    number_of_cups = int(input("Write how many cups of coffee you will need:\n"))
+    machine_resources = INITIAL_MACHINE_RESOURCES.copy()
 
-    maximum_possible_cups = calculate_max_cups(
-        available_water_ml,
-        available_milk_ml,
-        available_coffee_beans_grams
-    )
+    display_machine_resources(machine_resources)
 
-    if maximum_possible_cups < number_of_cups:
-        print(f"No, I can make only {maximum_possible_cups} cups of coffee")
-    elif maximum_possible_cups > number_of_cups:
-        additional_cups = maximum_possible_cups - number_of_cups
-        print(f"Yes, I can make that amount of coffee (and even {additional_cups} more than that)")
+    action = input("\nWrite action (buy, fill, take):\n")
+
+    if action == "buy":
+        buy_coffee(machine_resources)
+    elif action == "fill":
+        fill_machine(machine_resources)
+    elif action == "take":
+        take_money(machine_resources)
     else:
-        print("Yes, I can make that amount of coffee")
+        print("Invalid action")
+
+    display_machine_resources(machine_resources)
 
 
 if __name__ == "__main__":
