@@ -80,7 +80,6 @@ def transpose_matrix(matrix, transpose_type):
     result_matrix = []
 
     if transpose_type == "1":
-        # Транспонування відносно головної діагоналі.
         for column_index in range(column_count):
             result_row = []
 
@@ -90,7 +89,6 @@ def transpose_matrix(matrix, transpose_type):
             result_matrix.append(result_row)
 
     elif transpose_type == "2":
-        # Транспонування відносно побічної діагоналі.
         for output_row_index in range(column_count):
             result_row = []
 
@@ -105,15 +103,59 @@ def transpose_matrix(matrix, transpose_type):
             result_matrix.append(result_row)
 
     elif transpose_type == "3":
-        # Транспонування відносно вертикальної лінії.
         for row in matrix:
             result_matrix.append(row[::-1])
 
     elif transpose_type == "4":
-        # Транспонування відносно горизонтальної лінії.
         result_matrix = [row[:] for row in reversed(matrix)]
 
     return result_matrix
+
+
+def calculate_determinant(matrix):
+    """Обчислює визначник квадратної матриці методом Гаусса."""
+    row_count = len(matrix)
+    working_matrix = [row[:] for row in matrix]
+
+    determinant = 1.0
+
+    for pivot_index in range(row_count):
+        pivot_row_index = max(
+            range(pivot_index, row_count),
+            key=lambda row_index: abs(
+                working_matrix[row_index][pivot_index]
+            )
+        )
+
+        pivot_value = working_matrix[pivot_row_index][pivot_index]
+
+        if abs(pivot_value) < 1e-12:
+            return 0.0
+
+        if pivot_row_index != pivot_index:
+            working_matrix[pivot_index], working_matrix[pivot_row_index] = (
+                working_matrix[pivot_row_index],
+                working_matrix[pivot_index]
+            )
+
+            determinant *= -1
+
+        pivot_value = working_matrix[pivot_index][pivot_index]
+        determinant *= pivot_value
+
+        for row_index in range(pivot_index + 1, row_count):
+            multiplier = (
+                working_matrix[row_index][pivot_index] / pivot_value
+            )
+
+            for column_index in range(pivot_index + 1, row_count):
+                working_matrix[row_index][column_index] -= (
+                    multiplier * working_matrix[pivot_index][column_index]
+                )
+
+            working_matrix[row_index][pivot_index] = 0.0
+
+    return determinant
 
 
 def format_number(value):
@@ -134,6 +176,7 @@ def main():
         print("2. Multiply matrix by a constant")
         print("3. Multiply matrices")
         print("4. Transpose matrix")
+        print("5. Calculate a determinant")
         print("0. Exit")
 
         choice = input("Your choice: > ").strip()
@@ -201,6 +244,17 @@ def main():
 
             print("The result is:")
             print_matrix(result_matrix)
+
+        elif choice == "5":
+            matrix = read_matrix("matrix")
+
+            if len(matrix) != len(matrix[0]):
+                print("The operation cannot be performed.")
+            else:
+                determinant = calculate_determinant(matrix)
+
+                print("The result is:")
+                print(format_number(determinant))
 
         else:
             print("Invalid option. Please try again.")
