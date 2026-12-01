@@ -32,15 +32,26 @@ def add_matrices(matrix_a, matrix_b):
     return result_matrix
 
 
+def multiply_matrix_by_constant(matrix, constant):
+    """Повертає матрицю, помножену на константу."""
+    result_matrix = []
+
+    for row in matrix:
+        result_row = []
+
+        for element in row:
+            result_row.append(element * constant)
+
+        result_matrix.append(result_row)
+
+    return result_matrix
+
+
 def main():
-    matrix_a, rows_a, columns_a = read_matrix()
-    matrix_b, rows_b, columns_b = read_matrix()
+    matrix, _, _ = read_matrix()
+    constant = int(input())
 
-    if rows_a != rows_b or columns_a != columns_b:
-        print("ERROR")
-        return
-
-    result_matrix = add_matrices(matrix_a, matrix_b)
+    result_matrix = multiply_matrix_by_constant(matrix, constant)
 
     for row in result_matrix:
         print(*row)
@@ -48,4 +59,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
